@@ -1,0 +1,19 @@
+{
+  "wins": [
+    {
+      "id": "diamond-1",
+      "winner": "@testuser1",
+      "wonAt": "2026-03-13T12:00:00"
+    },
+    {
+      "id": "gold-2",
+      "winner": "@testuser2",
+      "wonAt": "2026-03-13T12:02:00"
+    },
+    {
+      "id": "silver-3",
+      "winner": "@testuser3",
+      "wonAt": "2026-03-13T12:04:00"
+    }
+  ]
+}

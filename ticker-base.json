@@ -1,0 +1,112 @@
+{
+  "settings": {
+    "rotateMsDefault": 45000,
+    "rotateMsHits": 70000,
+    "refreshMs": 5000,
+    "scrollSpeedSeconds": 44
+  },
+  "groups": [
+    {
+      "label": "Diamond",
+      "iconType": "diamond",
+      "theme": "diamond",
+      "items": [
+        {
+          "id": "diamond-1",
+          "image": "https://via.placeholder.com/300x420.png?text=Diamond+1",
+          "tag": "Diamond SSP",
+          "tagClass": "diamond",
+          "title": "Patrick Mahomes Downtown PSA 10",
+          "sub": "Case hit • Chiefs • elite chase",
+          "price": "$1,850"
+        },
+        {
+          "id": "diamond-2",
+          "image": "https://via.placeholder.com/300x420.png?text=Diamond+2",
+          "tag": "Diamond RC",
+          "tagClass": "diamond",
+          "title": "Caleb Williams Kaboom Rookie",
+          "sub": "Premium rookie • Bears",
+          "price": "$2,200"
+        },
+        {
+          "id": "diamond-3",
+          "image": "https://via.placeholder.com/300x420.png?text=Diamond+3",
+          "tag": "Diamond Auto",
+          "tagClass": "diamond",
+          "title": "Michael Jordan Auto Insert",
+          "sub": "High-end auto • Bulls",
+          "price": "$3,400"
+        }
+      ]
+    },
+    {
+      "label": "Gold",
+      "iconType": "gold",
+      "theme": "gold",
+      "items": [
+        {
+          "id": "gold-1",
+          "image": "https://via.placeholder.com/300x420.png?text=Gold+1",
+          "tag": "Gold /10",
+          "tagClass": "gold",
+          "title": "C.J. Stroud Gold Prizm Rookie",
+          "sub": "Low-numbered rookie • Texans",
+          "price": "$1,150"
+        },
+        {
+          "id": "gold-2",
+          "image": "https://via.placeholder.com/300x420.png?text=Gold+2",
+          "tag": "Gold Auto",
+          "tagClass": "gold",
+          "title": "Anthony Edwards Gold Auto",
+          "sub": "On-card auto • Timberwolves",
+          "price": "$1,425"
+        },
+        {
+          "id": "gold-3",
+          "image": "https://via.placeholder.com/300x420.png?text=Gold+3",
+          "tag": "Gold SSP",
+          "tagClass": "gold",
+          "title": "Wembanyama Gold Manga Insert",
+          "sub": "Short print • Spurs",
+          "price": "$1,980"
+        }
+      ]
+    },
+    {
+      "label": "Silver",
+      "iconType": "silver",
+      "theme": "silver",
+      "items": [
+        {
+          "id": "silver-1",
+          "image": "https://via.placeholder.com/300x420.png?text=Silver+1",
+          "tag": "Silver RC",
+          "tagClass": "silver",
+          "title": "Brock Purdy Silver Prizm PSA 10",
+          "sub": "Premier slab • 49ers",
+          "price": "$650"
+        },
+        {
+          "id": "silver-2",
+          "image": "https://via.placeholder.com/300x420.png?text=Silver+2",
+          "tag": "Silver Auto",
+          "tagClass": "silver",
+          "title": "Jalen Hurts Silver Auto",
+          "sub": "Clean auto • Eagles",
+          "price": "$720"
+        },
+        {
+          "id": "silver-3",
+          "image": "https://via.placeholder.com/300x420.png?text=Silver+3",
+          "tag": "Silver SSP",
+          "tagClass": "silver",
+          "title": "Shohei Ohtani Silver Color Blast",
+          "sub": "Premier pull • superstar",
+          "price": "$840"
+        }
+      ]
+    }
+  ]
+}

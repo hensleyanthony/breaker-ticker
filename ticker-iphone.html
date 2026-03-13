@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breaker Ticker iPhone</title>
+  <style>
+    :root{
+      --ticker-height: 96px;
+      --header-width: 190px;
+      --item-width: 470px;
+      --item-gap: 14px;
+      --scroll-speed: 44s;
+
+      --bg-1:#05070a;
+      --bg-2:#0c1218;
+      --bg-3:#151c24;
+
+      --text:#f5f7fb;
+      --muted:#aab3bd;
+      --live:#ff3b30;
+
+      --diamond-main:#e8f8ff;
+      --diamond-mid:#83ddff;
+      --diamond-deep:#2499ca;
+      --diamond-dark:#102734;
+      --diamond-glow:rgba(131,221,255,.28);
+
+      --gold-main:#ffe6a3;
+      --gold-mid:#efb540;
+      --gold-deep:#b9780d;
+      --gold-dark:#33250d;
+      --gold-glow:rgba(239,181,64,.26);
+
+      --silver-main:#f6fbff;
+      --silver-mid:#ccd7e0;
+      --silver-deep:#8f99a6;
+      --silver-dark:#23292f;
+      --silver-glow:rgba(204,215,224,.24);
+
+      --hits-main:#ffd8be;
+      --hits-mid:#ff9653;
+      --hits-deep:#bc591d;
+      --hits-dark:#371b10;
+      --hits-glow:rgba(255,150,83,.28);
+    }
+
+    *{ box-sizing:border-box; }
+
+    html, body{
+      margin:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif;
+      background: linear-gradient(180deg, #16202a 0%, #0a1016 48%, #040506 100%);
+      color:var(--text);
+    }
+
+    .ticker{
+      position:relative;
+      width:100%;
+      height:var(--ticker-height);
+      overflow:hidden;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.004)),
+        linear-gradient(90deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-1) 100%);
+      border-top:1px solid rgba(255,255,255,.05);
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+
+    .ticker.theme-diamond{
+      box-shadow: inset 0 2px 0 rgba(131,221,255,.18), inset 0 -2px 0 rgba(131,221,255,.10);
+    }
+    .ticker.theme-gold{
+      box-shadow: inset 0 2px 0 rgba(239,181,64,.18), inset 0 -2px 0 rgba(239,181,64,.10);
+    }
+    .ticker.theme-silver{
+      box-shadow: inset 0 2px 0 rgba(204,215,224,.16), inset 0 -2px 0 rgba(204,215,224,.10);
+    }
+    .ticker.theme-hits{
+      box-shadow: inset 0 2px 0 rgba(255,150,83,.18), inset 0 -2px 0 rgba(255,150,83,.10);
+    }
+
+    .header-panel{
+      position:absolute;
+      left:0;
+      top:0;
+      bottom:0;
+      width:206px;
+      background: linear-gradient(180deg, rgba(31,37,45,.98), rgba(10,13,18,.995));
+      border-right:1px solid rgba(255,255,255,.07);
+      z-index:5;
+    }
+
+    .hud{
+      position:absolute;
+      left:12px;
+      top:50%;
+      transform:translateY(-50%);
+      width:var(--header-width);
+      height:72px;
+      z-index:8;
+      display:grid;
+      grid-template-columns:46px 1fr;
+      gap:10px;
+      align-items:center;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.01));
+      box-shadow: 0 12px 20px rgba(0,0,0,.28);
+    }
+
+    .hud-badge{
+      width:46px;
+      height:46px;
+      border-radius:12px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.03);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .hud-badge img{
+      width:32px;
+      height:32px;
+      object-fit:contain;
+      display:block;
+    }
+
+    .hud-copy{
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      gap:5px;
+    }
+
+    .hud-status{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      min-height:10px;
+    }
+
+    .live-dot{
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:var(--live);
+      box-shadow:0 0 8px rgba(255,59,48,.72);
+      animation:livePulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes livePulse{
+      50%{ transform:scale(1.25); opacity:.45; }
+    }
+
+    .live-label{
+      font-size:8px;
+      font-weight:800;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      color:#edf1f5;
+    }
+
+    .hud-title{
+      font-size:15px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .theme-diamond .hud-title{ color:var(--diamond-main); }
+    .theme-gold .hud-title{ color:var(--gold-main); }
+    .theme-silver .hud-title{ color:var(--silver-main); }
+    .theme-hits .hud-title{ color:var(--hits-main); }
+
+    .track-wrap{
+      position:absolute;
+      inset:0;
+      padding-left:214px;
+      display:flex;
+      align-items:center;
+      overflow:hidden;
+      z-index:3;
+    }
+
+    .track{
+      display:flex;
+      align-items:center;
+      gap:var(--item-gap);
+      width:max-content;
+      animation:tickerScroll var(--scroll-speed) linear infinite;
+      padding-right:24px;
+    }
+
+    @keyframes tickerScroll{
+      0%{ transform:translateX(0); }
+      100%{ transform:translateX(-50%); }
+    }
+
+    .item{
+      width:var(--item-width);
+      height:68px;
+      flex:0 0 auto;
+      position:relative;
+    }
+
+    .item-shell{
+      position:relative;
+      width:100%;
+      height:100%;
+      display:grid;
+      grid-template-columns:40px minmax(0,1fr) 1px 78px auto;
+      gap:10px;
+      align-items:center;
+      padding:7px 10px 7px 8px;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 8px 16px rgba(0,0,0,.22);
+    }
+
+    .item.diamond .item-shell{
+      background:linear-gradient(180deg, rgba(232,248,255,.06), rgba(255,255,255,.008)), linear-gradient(135deg, var(--diamond-dark), #0b1016 80%);
+      border:1px solid rgba(232,248,255,.20);
+      box-shadow:0 8px 16px rgba(0,0,0,.22), 0 0 16px var(--diamond-glow);
+    }
+    .item.gold .item-shell{
+      background:linear-gradient(180deg, rgba(255,230,163,.06), rgba(255,255,255,.008)), linear-gradient(135deg, var(--gold-dark), #0b1016 80%);
+      border:1px solid rgba(255,230,163,.20);
+      box-shadow:0 8px 16px rgba(0,0,0,.22), 0 0 16px var(--gold-glow);
+    }
+    .item.silver .item-shell{
+      background:linear-gradient(180deg, rgba(246,251,255,.06), rgba(255,255,255,.008)), linear-gradient(135deg, var(--silver-dark), #0b1016 80%);
+      border:1px solid rgba(246,251,255,.18);
+      box-shadow:0 8px 16px rgba(0,0,0,.22), 0 0 14px var(--silver-glow);
+    }
+    .item.hits .item-shell{
+      background:linear-gradient(180deg, rgba(255,216,190,.06), rgba(255,255,255,.008)), linear-gradient(135deg, var(--hits-dark), #0b1016 80%);
+      border:1px solid rgba(255,216,190,.20);
+      box-shadow:0 8px 16px rgba(0,0,0,.22), 0 0 16px var(--hits-glow);
+    }
+
+    .item-top-accent{
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:3px;
+      overflow:hidden;
+      z-index:2;
+    }
+
+    .item.diamond .item-top-accent{ background:linear-gradient(90deg, var(--diamond-deep), var(--diamond-mid), var(--diamond-main), var(--diamond-mid)); }
+    .item.gold .item-top-accent{ background:linear-gradient(90deg, var(--gold-deep), var(--gold-mid), var(--gold-main), var(--gold-mid)); }
+    .item.silver .item-top-accent{ background:linear-gradient(90deg, var(--silver-deep), var(--silver-mid), var(--silver-main), var(--silver-mid)); }
+    .item.hits .item-top-accent{ background:linear-gradient(90deg, var(--hits-deep), var(--hits-mid), var(--hits-main), var(--hits-mid)); }
+
+    .item-top-accent::after{
+      content:"";
+      position:absolute;
+      top:0;
+      bottom:0;
+      width:30%;
+      left:-34%;
+      animation:topSweep 3.8s linear infinite;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.12), rgba(255,255,255,.85), rgba(255,255,255,.12), transparent);
+    }
+
+    @keyframes topSweep{
+      0%{ left:-34%; opacity:0; }
+      15%{ opacity:.2; }
+      50%{ left:104%; opacity:.9; }
+      100%{ left:104%; opacity:0; }
+    }
+
+    .thumb-wrap{
+      position:relative;
+      width:40px;
+      height:54px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .thumb-glow{
+      position:absolute;
+      left:4px;
+      right:4px;
+      top:6px;
+      bottom:6px;
+      border-radius:8px;
+      filter:blur(8px);
+      opacity:.75;
+    }
+
+    .item.diamond .thumb-glow{ background:radial-gradient(circle, rgba(232,248,255,.84), rgba(36,153,202,.24)); }
+    .item.gold .thumb-glow{ background:radial-gradient(circle, rgba(255,230,163,.86), rgba(185,120,13,.24)); }
+    .item.silver .thumb-glow{ background:radial-gradient(circle, rgba(246,251,255,.80), rgba(143,153,166,.20)); }
+    .item.hits .thumb-glow{ background:radial-gradient(circle, rgba(255,216,190,.82), rgba(188,89,29,.22)); }
+
+    .thumb{
+      position:relative;
+      z-index:1;
+      width:40px;
+      height:54px;
+      border-radius:8px;
+      overflow:hidden;
+      background:#0b1015;
+      box-shadow:0 6px 10px rgba(0,0,0,.22);
+    }
+
+    .item.diamond .thumb{ border:1px solid rgba(232,248,255,.24); }
+    .item.gold .thumb{ border:1px solid rgba(255,230,163,.24); }
+    .item.silver .thumb{ border:1px solid rgba(246,251,255,.22); }
+    .item.hits .thumb{ border:1px solid rgba(255,216,190,.22); }
+
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .meta{
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      justify-content:center;
+    }
+
+    .row-top{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      min-width:0;
+    }
+
+    .tag{
+      flex:0 0 auto;
+      height:17px;
+      padding:0 8px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      font-size:8px;
+      font-weight:900;
+      letter-spacing:.13em;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+
+    .tag.diamond{
+      color:var(--diamond-main);
+      border:1px solid rgba(232,248,255,.36);
+      background:rgba(232,248,255,.06);
+    }
+    .tag.gold{
+      color:var(--gold-main);
+      border:1px solid rgba(255,230,163,.36);
+      background:rgba(255,230,163,.06);
+    }
+    .tag.silver{
+      color:var(--silver-main);
+      border:1px solid rgba(246,251,255,.30);
+      background:rgba(246,251,255,.06);
+    }
+    .tag.hits{
+      color:var(--hits-main);
+      border:1px solid rgba(255,216,190,.30);
+      background:rgba(255,216,190,.06);
+    }
+
+    .title-wrap{
+      min-width:0;
+      flex:1;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      height:14px;
+    }
+
+    .title-track{
+      display:inline-flex;
+      align-items:center;
+      white-space:nowrap;
+      min-width:max-content;
+      transform:translateX(0);
+    }
+
+    .title-wrap.scroll .title-track{
+      animation:titleMarquee var(--title-duration, 10s) linear infinite;
+    }
+
+    .title-sep{
+      width:28px;
+      flex:0 0 28px;
+      display:inline-block;
+    }
+
+    @keyframes titleMarquee{
+      0%{ transform:translateX(0); }
+      100%{ transform:translateX(calc(-1 * var(--scroll-amount, 120px))); }
+    }
+
+    .title{
+      font-size:11px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .item.diamond .title{ color:var(--diamond-main); }
+    .item.gold .title{ color:var(--gold-main); }
+    .item.silver .title{ color:var(--silver-main); }
+    .item.hits .title{ color:var(--hits-main); }
+
+    .sub{
+      font-size:10px;
+      font-weight:800;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      line-height:1;
+    }
+
+    .item.diamond .sub{ color:#cbeefa; }
+    .item.gold .sub{ color:#f0deb4; }
+    .item.silver .sub{ color:#dde5ec; }
+    .item.hits .sub{ color:#f4d6c3; }
+
+    .divider{
+      width:1px;
+      height:24px;
+    }
+
+    .item.diamond .divider{ background:linear-gradient(180deg, transparent, rgba(131,221,255,.35), transparent); }
+    .item.gold .divider{ background:linear-gradient(180deg, transparent, rgba(239,181,64,.35), transparent); }
+    .item.silver .divider{ background:linear-gradient(180deg, transparent, rgba(204,215,224,.35), transparent); }
+    .item.hits .divider{ background:linear-gradient(180deg, transparent, rgba(255,150,83,.35), transparent); }
+
+    .price{
+      min-width:78px;
+      display:flex;
+      flex-direction:column;
+      align-items:flex-end;
+      justify-content:center;
+    }
+
+    .price-label{
+      font-size:7px;
+      font-weight:900;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      margin-bottom:3px;
+    }
+
+    .item.diamond .price-label{ color:var(--diamond-mid); }
+    .item.gold .price-label{ color:var(--gold-mid); }
+    .item.silver .price-label{ color:var(--silver-mid); }
+    .item.hits .price-label{ color:var(--hits-mid); }
+
+    .price-value{
+      font-size:12px;
+      font-weight:1000;
+      white-space:nowrap;
+    }
+
+    .item.diamond .price-value{ color:var(--diamond-main); }
+    .item.gold .price-value{ color:var(--gold-main); }
+    .item.silver .price-value{ color:var(--silver-main); }
+    .item.hits .price-value{ color:var(--hits-main); }
+
+    .winner{
+      display:none;
+      min-width:96px;
+      max-width:96px;
+      margin-left:2px;
+      padding-left:10px;
+    }
+
+    .winner.show{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    .item.diamond .winner{ border-left:1px solid rgba(131,221,255,.30); }
+    .item.gold .winner{ border-left:1px solid rgba(239,181,64,.30); }
+    .item.silver .winner{ border-left:1px solid rgba(204,215,224,.30); }
+    .item.hits .winner{ border-left:1px solid rgba(255,150,83,.30); }
+
+    .winner-label{
+      font-size:7px;
+      font-weight:900;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      margin-bottom:3px;
+    }
+
+    .item.diamond .winner-label{ color:var(--diamond-mid); }
+    .item.gold .winner-label{ color:var(--gold-mid); }
+    .item.silver .winner-label{ color:var(--silver-mid); }
+    .item.hits .winner-label{ color:var(--hits-mid); }
+
+    .winner-name{
+      font-size:10px;
+      font-weight:900;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width:100%;
+    }
+
+    .item.diamond .winner-name{ color:var(--diamond-main); }
+    .item.gold .winner-name{ color:var(--gold-main); }
+    .item.silver .winner-name{ color:var(--silver-main); }
+    .item.hits .winner-name{ color:var(--hits-main); }
+
+    .progress-line{
+      position:absolute;
+      left:12px;
+      right:12px;
+      bottom:5px;
+      height:2px;
+      border-radius:999px;
+      overflow:hidden;
+      z-index:2;
+    }
+
+    .item.diamond .progress-line{
+      background:linear-gradient(90deg, rgba(36,153,202,.10), rgba(131,221,255,.13), rgba(36,153,202,.10));
+    }
+    .item.gold .progress-line{
+      background:linear-gradient(90deg, rgba(185,120,13,.10), rgba(239,181,64,.13), rgba(185,120,13,.10));
+    }
+    .item.silver .progress-line{
+      background:linear-gradient(90deg, rgba(143,153,166,.10), rgba(204,215,224,.13), rgba(143,153,166,.10));
+    }
+    .item.hits .progress-line{
+      background:linear-gradient(90deg, rgba(188,89,29,.10), rgba(255,150,83,.13), rgba(188,89,29,.10));
+    }
+
+    .progress-line span{
+      display:block;
+      height:100%;
+      width:24%;
+      border-radius:inherit;
+      animation:progressSweep 3.6s linear infinite;
+    }
+
+    .item.diamond .progress-line span{
+      background:linear-gradient(90deg, transparent, var(--diamond-deep), var(--diamond-mid), var(--diamond-main), var(--diamond-mid), transparent);
+    }
+    .item.gold .progress-line span{
+      background:linear-gradient(90deg, transparent, var(--gold-deep), var(--gold-mid), var(--gold-main), var(--gold-mid), transparent);
+    }
+    .item.silver .progress-line span{
+      background:linear-gradient(90deg, transparent, var(--silver-deep), var(--silver-mid), var(--silver-main), var(--silver-mid), transparent);
+    }
+    .item.hits .progress-line span{
+      background:linear-gradient(90deg, transparent, var(--hits-deep), var(--hits-mid), var(--hits-main), var(--hits-mid), transparent);
+    }
+
+    @keyframes progressSweep{
+      0%{ transform:translateX(-16%); width:18%; }
+      50%{ transform:translateX(360%); width:34%; }
+      100%{ transform:translateX(-16%); width:18%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ticker theme-diamond" id="ticker">
+    <div class="tier-wash"></div>
+    <div class="chrome-top"></div>
+    <div class="chrome-bottom"></div>
+    <div class="bottom-sheen"></div>
+
+    <div class="header-panel"></div>
+
+    <div class="hud" id="hud" data-theme="diamond">
+      <div class="hud-badge" id="hudBadge"></div>
+      <div class="hud-copy">
+        <div class="hud-status">
+          <span class="live-dot" id="liveDot"></span>
+          <span class="live-label" id="liveLabel">LIVE</span>
+          <span class="status-spacer" id="statusSpacer" style="display:none;"></span>
+        </div>
+        <div class="hud-title" id="hudTitle">Diamond</div>
+      </div>
+    </div>
+
+    <div class="track-wrap" id="trackWrap">
+      <div class="track" id="track"></div>
+    </div>
+  </div>
+
+  <script>
+    const badgeIcons = {
+      diamond: `<img src="diamond-header.gif?v=10" alt="Diamond">`,
+      gold: `<img src="gold-header.gif?v=10" alt="Gold">`,
+      silver: `<img src="silver-header.gif?v=10" alt="Silver">`,
+      hits: `<img src="hits-header.gif?v=10" alt="Hits">`
+    };
+
+    const headerNames = {
+      diamond: "Diamond",
+      gold: "Gold",
+      silver: "Silver",
+      hits: "Hits"
+    };
+
+    const DEFAULT_DATA = {
+      settings: {
+        rotateMsDefault: 45000,
+        rotateMsHits: 70000,
+        refreshMs: 5000,
+        scrollSpeedSeconds: 44
+      },
+      groups: []
+    };
+
+    const ticker = document.getElementById("ticker");
+    const track = document.getElementById("track");
+    const hud = document.getElementById("hud");
+    const hudTitle = document.getElementById("hudTitle");
+    const hudBadge = document.getElementById("hudBadge");
+    const liveDot = document.getElementById("liveDot");
+    const liveLabel = document.getElementById("liveLabel");
+    const statusSpacer = document.getElementById("statusSpacer");
+
+    let currentGroupIndex = 0;
+    let currentGroups = [];
+    let currentSettings = { ...DEFAULT_DATA.settings };
+    let rotateTimer = null;
+    let reloadTimer = null;
+    let currentSignature = "";
+    let isFirstRender = true;
+    let renderToken = 0;
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function createTitleMarkup(text){
+      const safeText = escapeHtml(text || "");
+      return `
+        <div class="title-wrap">
+          <div class="title-track">
+            <span class="title title-a">${safeText}</span>
+            <span class="title-sep"></span>
+            <span class="title title-b">${safeText}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function createWinnerMarkup(winner){
+      if (!winner) return `<div class="winner"></div>`;
+      return `
+        <div class="winner show">
+          <div class="winner-label">Winner</div>
+          <div class="winner-name">${escapeHtml(winner)}</div>
+        </div>
+      `;
+    }
+
+    function createItem(item){
+      const el = document.createElement("div");
+      el.className = `item ${item.groupClass || ""}`;
+
+      el.innerHTML = `
+        <div class="item-shell">
+          <div class="item-top-accent"></div>
+
+          <div class="thumb-wrap">
+            <div class="thumb-glow"></div>
+            <div class="thumb">
+              <img src="${escapeHtml(item.image || "")}" alt="${escapeHtml(item.title || "")}">
+            </div>
+          </div>
+
+          <div class="meta">
+            <div class="row-top">
+              <span class="tag ${escapeHtml(item.tagClass || "")}">${escapeHtml(item.tag || "")}</span>
+              ${createTitleMarkup(item.title || "")}
+            </div>
+            <div class="sub">${escapeHtml(item.sub || "")}</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="price">
+            <div class="price-label">Last comp</div>
+            <div class="price-value">${escapeHtml(item.price || "")}</div>
+          </div>
+
+          ${createWinnerMarkup(item.winner)}
+          <div class="progress-line"><span></span></div>
+        </div>
+      `;
+      return el;
+    }
+
+    function setupScrollingTitles(){
+      const wraps = document.querySelectorAll(".title-wrap");
+      wraps.forEach(wrap => {
+        const trackEl = wrap.querySelector(".title-track");
+        const titleA = wrap.querySelector(".title-a");
+        const sep = wrap.querySelector(".title-sep");
+
+        wrap.classList.remove("scroll");
+        wrap.style.removeProperty("--scroll-amount");
+        wrap.style.removeProperty("--title-duration");
+        if (trackEl) trackEl.style.transform = "translateX(0)";
+
+        if (!titleA || !trackEl) return;
+
+        const visibleWidth = wrap.clientWidth;
+        const textWidth = titleA.scrollWidth;
+        const sepWidth = sep ? sep.offsetWidth || 28 : 28;
+
+        if (textWidth > visibleWidth - 4) {
+          const scrollAmount = textWidth + sepWidth;
+          const duration = Math.max(8, scrollAmount / 14);
+          wrap.classList.add("scroll");
+          wrap.style.setProperty("--scroll-amount", `${scrollAmount}px`);
+          wrap.style.setProperty("--title-duration", `${duration}s`);
+        }
+      });
+    }
+
+    function safeTimeValue(value){
+      if (!value) return 0;
+      const t = Date.parse(value);
+      return Number.isNaN(t) ? 0 : t;
+    }
+
+    function buildWinMap(wins){
+      const map = new Map();
+      (wins || []).forEach(win => {
+        if (!win || !win.id) return;
+        map.set(win.id, win);
+      });
+      return map;
+    }
+
+    function splitClaimedFromBase(baseGroups, winMap){
+      const availableGroups = [];
+      const claimedItems = [];
+
+      (baseGroups || []).forEach(group => {
+        const remainingItems = [];
+
+        (group.items || []).forEach(item => {
+          const win = winMap.get(item.id);
+
+          if (win && win.winner && String(win.winner).trim() !== "") {
+            claimedItems.push({
+              id: item.id || "",
+              image: item.image,
+              tag: "Hit",
+              tagClass: "hits",
+              title: item.title,
+              sub: `Won by ${win.winner}`,
+              price: item.price || "",
+              winner: win.winner,
+              wonAt: win.wonAt || "",
+              groupClass: "hits"
+            });
+          } else {
+            remainingItems.push({ ...item });
+          }
+        });
+
+        availableGroups.push({
+          ...group,
+          items: remainingItems
+        });
+      });
+
+      claimedItems.sort((a, b) => safeTimeValue(b.wonAt) - safeTimeValue(a.wonAt));
+
+      return {
+        availableGroups,
+        hitsGroup: {
+          label: "Hits",
+          iconType: "hits",
+          theme: "hits",
+          items: claimedItems
+        }
+      };
+    }
+
+    function buildRuntimeGroups(baseGroups, wins){
+      const split = splitClaimedFromBase(baseGroups, buildWinMap(wins));
+      return split.availableGroups.concat([split.hitsGroup]);
+    }
+
+    function setHeaderState(group){
+      const theme = group.theme || "diamond";
+      ticker.className = `ticker theme-${theme}`;
+      hud.setAttribute("data-theme", theme);
+      hudBadge.innerHTML = badgeIcons[group.iconType] || badgeIcons.diamond;
+      hudTitle.textContent = headerNames[theme] || group.label || "Live";
+
+      const isHits = theme === "hits";
+      liveDot.style.display = isHits ? "none" : "block";
+      liveLabel.style.display = isHits ? "none" : "block";
+      statusSpacer.style.display = isHits ? "block" : "none";
+    }
+
+    function setGroupContent(group){
+      setHeaderState(group);
+      track.innerHTML = "";
+
+      const items = Array.isArray(group.items) && group.items.length ? group.items : [{
+        image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=300&q=80",
+        tag: group.theme === "hits" ? "No Hits Yet" : "Sold Out",
+        tagClass: group.theme === "hits" ? "hits" : (group.theme || ""),
+        title: group.theme === "hits"
+          ? "Won cards will appear here automatically when you add a winner."
+          : "No cards currently live in this tier.",
+        sub: group.theme === "hits"
+          ? "Add wins in wins-log.json"
+          : "Cards with winners move to Hits",
+        price: "",
+        winner: "",
+        groupClass: group.theme || ""
+      }];
+
+      const doubled = items.concat(items);
+      doubled.forEach(item => track.appendChild(createItem(item)));
+      setupScrollingTitles();
+    }
+
+    function renderGroup(index, animate = true){
+      if (!currentGroups.length) return;
+      const group = currentGroups[index];
+      const token = ++renderToken;
+
+      if (isFirstRender || !animate) {
+        setGroupContent(group);
+        isFirstRender = false;
+        return;
+      }
+
+      hud.classList.add("fade");
+
+      setTimeout(() => {
+        if (token !== renderToken) return;
+        setGroupContent(group);
+        hud.classList.remove("fade");
+      }, 220);
+    }
+
+    function scheduleNextRotation(){
+      if (rotateTimer) clearTimeout(rotateTimer);
+      const current = currentGroups[currentGroupIndex];
+      const ms = current && current.theme === "hits"
+        ? (currentSettings.rotateMsHits || DEFAULT_DATA.settings.rotateMsHits)
+        : (currentSettings.rotateMsDefault || DEFAULT_DATA.settings.rotateMsDefault);
+
+      rotateTimer = setTimeout(() => {
+        if (!currentGroups.length) return;
+        currentGroupIndex = (currentGroupIndex + 1) % currentGroups.length;
+        renderGroup(currentGroupIndex, true);
+        scheduleNextRotation();
+      }, ms);
+    }
+
+    function applyData(baseData, winsData){
+      currentSettings = {
+        ...DEFAULT_DATA.settings,
+        ...(baseData.settings || {})
+      };
+
+      document.documentElement.style.setProperty("--scroll-speed", `${currentSettings.scrollSpeedSeconds}s`);
+      currentGroups = buildRuntimeGroups(baseData.groups || [], winsData.wins || []);
+
+      if (currentGroupIndex >= currentGroups.length) currentGroupIndex = 0;
+      renderGroup(currentGroupIndex, false);
+      scheduleNextRotation();
+
+      return currentSettings.refreshMs || DEFAULT_DATA.settings.refreshMs;
+    }
+
+    async function loadData(){
+      try {
+        const ts = Date.now();
+        const baseRes = await fetch(`ticker-base.json?ts=${ts}`, { cache: "no-store" });
+        const winsRes = await fetch(`wins-log.json?ts=${ts}`, { cache: "no-store" });
+
+        if (!baseRes.ok) throw new Error("Failed to load ticker-base.json");
+        if (!winsRes.ok) throw new Error("Failed to load wins-log.json");
+
+        const baseData = await baseRes.json();
+        const winsData = await winsRes.json();
+
+        const sig = JSON.stringify({ baseData, winsData });
+
+        let refreshMs = DEFAULT_DATA.settings.refreshMs;
+        if (sig !== currentSignature) {
+          currentSignature = sig;
+				          refreshMs = applyData(baseData, winsData);
+        } else if (baseData.settings && baseData.settings.refreshMs) {
+          refreshMs = baseData.settings.refreshMs;
+        }
+
+        if (reloadTimer) clearTimeout(reloadTimer);
+        reloadTimer = setTimeout(loadData, refreshMs);
+      } catch (err) {
+        console.error(err);
+        if (reloadTimer) clearTimeout(reloadTimer);
+        reloadTimer = setTimeout(loadData, DEFAULT_DATA.settings.refreshMs);
+      }
+    }
+
+    window.addEventListener("resize", setupScrollingTitles);
+    loadData();
+  </script>
+</body>
+</html>
